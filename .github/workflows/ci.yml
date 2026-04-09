@@ -35,7 +35,7 @@ jobs:
       - name: Notify Datadog (success)
         if: success()
         run: |
-          curl -X POST "https://api.ap1.datadoghq.com/api/v1/events"
+          curl -X POST "https://api.ap1.datadoghq.com/api/v1/events" \
             -H "Content-Type: application/json" \
             -H "DD-API-KEY: ${{ secrets.DATADOG_API_KEY }}" \
             -d '{
@@ -48,7 +48,7 @@ jobs:
       - name: Notify Datadog (failure)
         if: failure()
         run: |
-          curl -X POST "https://api.ap1.datadoghq.com/api/v1/events"
+          curl -X POST "https://api.ap1.datadoghq.com/api/v1/events" \
             -H "Content-Type: application/json" \
             -H "DD-API-KEY: ${{ secrets.DATADOG_API_KEY }}" \
             -d '{
