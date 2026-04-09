@@ -30,3 +30,33 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      - name: Notify Datadog (success)
+        if: success()
+        uses: DataDog/datadog-action-send-event@v2
+        with:
+          api-key: ${{ secrets.DATADOG_API_KEY }}
+          site: datadoghq.com
+          title: "✅ CI passed: BFF tests"
+          text: "All BFF tests passed on ${{ github.ref }}"
+          tags: |
+            service:bff
+            env:ci
+            status:success
+      - name: Notify Datadog (failure)
+        if: failure()
+        uses: DataDog/datadog-action-send-event@v2
+        with:
+          api-key: ${{ secrets.DATADOG_API_KEY }}
+          site: datadoghq.com
+          title: "❌ CI failed: BFF tests"
+          text: |
+            BFF tests failed
+            Repo: ${{ github.repository }}
+            Ref:  ${{ github.ref }}
+            Commit: ${{ github.sha }}
+          tags: |
+            service:bff
+            env:ci
+            status:failure
+
