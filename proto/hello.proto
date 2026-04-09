@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package hello;
+
+option java_package = "com.example.backend.grpc";
+option java_outer_classname = "HelloProto";
+
+service HelloService {
+    rpc SayHello (HelloRequest) returns (HelloResponse);
+}
+
+message HelloRequest {
+    string name = 1;
+    int32 age = 2;
+    AgeGroup age_group = 3;
+}
+
+message HelloResponse {
+    repeated User users = 1;
+}
+
+message User {
+    string name = 1;
+    int32 age = 2;
+    AgeGroup age_group = 3;
+}
+
+enum AgeGroup {
+    AGE_GROUP_UNSPECIFIED = 0;
+    CHILD = 1;
+    ADULT = 2;
+    SENIOR = 3;
+}
