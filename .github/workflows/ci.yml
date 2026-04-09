@@ -31,32 +31,28 @@ jobs:
       - name: Run tests
         run: npm test
 
+      # ✅ Datadog success event (no marketplace action)
       - name: Notify Datadog (success)
         if: success()
-        uses: DataDog/datadog-action-send-event@v2
-        with:
-          api-key: ${{ secrets.DATADOG_API_KEY }}
-          site: datadoghq.com
-          title: "✅ CI passed: BFF tests"
-          text: "All BFF tests passed on ${{ github.ref }}"
-          tags: |
-            service:bff
-            env:ci
-            status:success
+        run: |
+          curl -X POST "https://api.datadoghq.com/api/v1/events" \
+            -H "Content-Type: application/json" \
+            -H "DD-API-KEY: ${{ secrets.DATADOG_API_KEY }}" \
+            -d '{
+              "title": "✅ CI passed: BFF tests",
+              "text": "BFF tests passed\nRepo: ${{ github.repository }}\nBranch: ${{ github.ref }}\nCommit: ${{ github.sha }}",
+              "tags": ["service:bff", "env:ci", "status:success"]
+            }'
+
+      # ❌ Datadog failure event
       - name: Notify Datadog (failure)
         if: failure()
-        uses: DataDog/datadog-action-send-event@v2
-        with:
-          api-key: ${{ secrets.DATADOG_API_KEY }}
-          site: datadoghq.com
-          title: "❌ CI failed: BFF tests"
-          text: |
-            BFF tests failed
-            Repo: ${{ github.repository }}
-            Ref:  ${{ github.ref }}
-            Commit: ${{ github.sha }}
-          tags: |
-            service:bff
-            env:ci
-            status:failure
-
+        run: |
+          curl -X POST "https://api.datadoghq.com/api/v1/events" \
+            -H "Content-Type: application/json" \
+            -H "DD-API-KEY: ${{ secrets.DATADOG_API_KEY }}" \
+            -d '{
+              "title": "❌ CI failed: BFF tests",
+              "text": "BFF tests failed\nRepo: ${{ github.repository }}\nBranch: ${{ github.ref }}\nCommit: ${{ github.sha }}",
+              "tags": ["service:bff", "env:ci", "status:failure"]
+            }'
